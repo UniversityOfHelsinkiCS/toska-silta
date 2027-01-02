@@ -21,6 +21,9 @@ const removeShitFromSlackMessage = async (message) => {
   const embed_url_regex = /<[^>|]+\.[^>|]+\|([^>]+\.[^>]+)>/g
   parsedMessage = parsedMessage.replaceAll(embed_url_regex, '$1')
 
+  const channel_regex = /<#[^>|]+\|([^>]+)>/g
+  parsedMessage = parsedMessage.replaceAll(channel_regex, '#$1')
+
   const decodeHtmlCharCodes = str => 
     str.replaceAll(/(&#(\d+);)/g, (match, capture, charCode) => 
       String.fromCharCode(charCode));
