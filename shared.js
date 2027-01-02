@@ -1,5 +1,6 @@
 const axios = require('axios')
 const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || ''
+const slackEscapes = { '&lt;': '<', '&gt;': '>', '&amp;': '&' }
 
 const removeShitFromSlackMessage = async (message) => {
   let parsedMessage = message
@@ -21,12 +22,10 @@ const removeShitFromSlackMessage = async (message) => {
   const embed_url_regex = /<[^>|]+\.[^>|]+\|([^>]+\.[^>]+)>/g
   parsedMessage = parsedMessage.replaceAll(embed_url_regex, '$1')
 
-  const decodeHtmlCharCodes = str => 
-    str.replaceAll(/(&#(\d+);)/g, (match, capture, charCode) => 
-      String.fromCharCode(charCode));
-  parsedMessage = decodeHtmlCharCodes(parsedMessage)
-
-  return parsedMessage
+  // Decode once, after parsing Slack markup, so escaped text stays literal.
+  return parsedMessage.replace(/&(?:lt|gt|amp|#(\d+));/g, (entity, charCode) =>
+    charCode ? String.fromCharCode(charCode) : slackEscapes[entity]
+  )
 }
 
 const userMap = {}

@@ -28,6 +28,8 @@ const sendMessageToDiscord = async (content, username, avatarURL, webhook) => {
 
   await webhook.send({
     content,
+    // Literal angle brackets from Slack can form Discord mentions.
+    allowedMentions: { parse: [] },
     username,
     avatarURL
   })
